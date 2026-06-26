@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="template_bill_custom">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="doc">
+        <t t-if="doc.move_type == 'in_invoice'">
+        
+          <div class="footer">
+            <style type="text/css"><![CDATA[
+              .po-signature-footer {
+                width: 100%; font-size: 13px; text-align: center; padding-top: 10px;
+              }
+              .po-signature-footer table {
+                width: 100%; border-collapse: collapse; table-layout: fixed;
+              }
+              .po-signature-footer td {
+                width: 33.33%; padding: 0 5px; border: 1px solid white !important;
+                vertical-align: top; text-align: center;
+              }
+              .po-signature-footer .header-label {
+                font-size: 13px; text-align: center; margin-bottom: 5px; height: 16px; 
+              }
+              .po-signature-footer .signature-box {
+                height: 80px; width: 100%; text-align: center; vertical-align: bottom;
+              }
+              .po-signature-footer .approver-date {
+                font-size: 11px; height: 14px; margin-top: 2px;
+              }
+              .po-signature-footer .signature-line {
+                width: 90%; border-top: 1px solid #000; height: 1px; margin: 0 auto;
+              }
+              .po-signature-footer .approver-name {
+                text-align: center; font-weight: bold; font-size: 12px;
+                padding-top: 2px; height: 15px; 
+              }
+              .po-signature-footer .footer-note {
+                text-align: left; font-size: 11px; padding-top: 8px;
+              }
+            ]]></style>
+
+            <t t-set="preparer" t-value="doc.create_uid"/>
+            <t t-set="approver_l1" t-value="doc.approval_line_ids.filtered(lambda l: l.level == 1)"/>
+            <t t-set="approver_l2" t-value="doc.approval_line_ids.filtered(lambda l: l.level == 2)"/>
+            <t t-set="approver_l3" t-value="doc.approval_line_ids.filtered(lambda l: l.level == 3)"/>
+            <t t-set="highest_approver_line" t-value="doc.approval_line_ids.sorted('level', reverse=True) and doc.approval_line_ids.sorted('level', reverse=True)[0]"/>
+
+            <div class="po-signature-footer">
+              <table>
+                <tr>
+                  <td>
+                      <div class="header-label">Approved by:</div>
+                      <div class="signature-box">
+                          <img t-if="approver_l1 and approver_l1.status == 'approved' and approver_l1.approver_signature"
+                               t-att-src="image_data_uri(approver_l1.approver_signature)"
+                               style="max-height: 75px; max-width: 100%;"
+                               alt="Signature"/>
+                      </div>
+                      <div class="approver-date">
+                          <span t-if="approver_l1 and approver_l1.status == 'approved'"
+                                t-field="approver_l1.approval_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                      </div>
+                      <div class="signature-line"/>
+                      <div class="approver-name">
+                          <span t-if="approver_l1 and approver_l1.status == 'approved'" t-esc="approver_l1.approver_user_id.name"/>
+                          <span t-else="">&amp;nbsp;</span>
+                      </div>
+                  </td>
+                  
+                  <td>
+                      <div class="header-label">Approved by:</div>
+                      <div class="signature-box">
+                          <img t-if="approver_l2 and approver_l2.status == 'approved' and approver_l2.approver_signature"
+                               t-att-src="image_data_uri(approver_l2.approver_signature)"
+                               style="max-height: 75px; max-width: 100%;"
+                               alt="Signature"/>
+                      </div>
+                      <div class="approver-date">
+                          <span t-if="approver_l2 and approver_l2.status == 'approved'"
+                                t-field="approver_l2.approval_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                      </div>
+                      <div class="signature-line"/>
+                      <div class="approver-name">
+                          <span t-if="approver_l2 and approver_l2.status == 'approved'" t-esc="approver_l2.approver_user_id.name"/>
+                          <span t-else="">&amp;nbsp;</span>
+                      </div>
+                  </td>
+                  
+                  <td>
+                      <div class="header-label">Approved by:</div>
+                      <div class="signature-box">
+                          <img t-if="approver_l3 and approver_l3.status == 'approved' and approver_l3.approver_signature"
+                               t-att-src="image_data_uri(approver_l3.approver_signature)"
+                               style="max-height: 75px; max-width: 100%;"
+                               alt="Signature"/>
+                      </div>
+                      <div class="approver-date">
+                          <span t-if="approver_l3 and approver_l3.status == 'approved'"
+                                t-field="approver_l3.approval_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                      </div>
+                      <div class="signature-line"/>
+                      <div class="approver-name">
+                          <span t-if="approver_l3 and approver_l3.status == 'approved'" t-esc="approver_l3.approver_user_id.name"/>
+                          <span t-else="">&amp;nbsp;</span>
+                      </div>
+                  </td>
+                </tr>
+                
+                <tr>
+                  <td colspan="3" class="footer-note">
+                      <div>Note:</div>
+                      <div style="padding-left: 10px;">
+                          - Approval tertinggi adalah 
+                          <span t-if="highest_approver_line" t-esc="highest_approver_line.approver_group_id.name"/>
+                          <span t-else="">.....</span>
+                      </div>
+                      <div style="padding-left: 10px;">
+                          - Prepared by: 
+                          <span t-if="preparer" t-esc="preparer.name"/>
+                          <span t-else="">.....</span>
+                          (<span t-field="doc.create_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>)
+                      </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </div>
+          <div class="page">
+            <style type="text/css"><![CDATA[
+              .bill-uniform, .bill-uniform * {
+                font-family: Arial, Helvetica, sans-serif !important;
+                font-size: 14px !important;
+                line-height: 1.45 !important;
+              }
+              .content-area { padding-bottom: 85px; }
+            ]]></style>
+
+            <div class="bill-uniform content-area">
+
+              <table style="width:100%; border-collapse:collapse; margin:0 0 8px 0;">
+                <tr style="vertical-align:middle;">
+                  <td style="width:30%; padding:0 12px 0 0; vertical-align:middle;">
+                    <img t-if="doc.company_id.logo"
+                         t-att-src="image_data_uri(doc.company_id.logo)"
+                         style="max-height:95px; max-width:100%; display:block;"
+                         alt="Company Logo"/>
+                  </td>
+                  <td style="width:70%; padding:0; vertical-align:middle;">
+                    <div style="font-weight:700; margin:0 0 4px 0;">
+                      <span t-esc="(doc.company_id.name or '').upper()"/>
+                    </div>
+                    <t t-set="p" t-value="doc.company_id.partner_id"/>
+                    <div><span t-esc="p.street"/></div>
+                    <div><span t-esc="p.street2"/></div>
+                    <div>
+                      <span t-esc="p.city"/>
+                      <span t-if="p.zip"> (<span t-esc="p.zip"/>)</span>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <div style="height:5px; background:#102e5f; margin:6px 0 12px 0;"></div>
+              
+              <div style="text-align:center; font-size:20px; font-weight:700; margin-bottom:12px;">
+                VENDOR BILL
+              </div>
+
+              <table style="width:100%; border-collapse:collapse; margin:6px 0 10px 0;">
+                <tr>
+                  <td style="width:50%; vertical-align:top; padding-right:8px;">
+                    <div style="font-weight:700; margin:0 0 4px 0;">
+                      <span t-esc="(doc.partner_id.name or '').upper()"/>
+                    </div>
+                    <div><span t-esc="doc.partner_id.street"/></div>
+                    <div><span t-esc="doc.partner_id.street2"/></div>
+                    <div><span t-esc="doc.partner_id.phone or doc.partner_id.mobile"/></div>
+                    <div><strong>NPWP:</strong> <span t-esc="(doc.partner_id.vat) or ''"/></div>
+                  </td>
+                  <td style="width:50%; vertical-align:top; padding-left:8px; line-height:1.6;">
+                    <div><strong>Bill Number:</strong> <span t-field="doc.name"/></div>
+                    <div><strong>Bill Date:</strong>
+                      <span t-field="doc.invoice_date" t-options='{"widget":"date","format":"dd/MM/yyyy"}'/>
+                    </div>
+                    <div><strong>Due Date:</strong>
+                      <span t-field="doc.invoice_date_due" t-options='{"widget":"date","format":"dd/MM/yyyy"}'/>
+                    </div>
+                    <div><strong>Source Document:</strong> <span t-field="doc.invoice_origin"/></div>
+                  </td>
+                </tr>
+              </table>
+
+              <table style="width:100%; border:1px solid #000; border-collapse:collapse; margin:10px 0 12px 0;">
+                <thead>
+                  <tr>
+                    <th style="width:4%;  padding:5px; border:1px solid #000; text-align:left;">No</th>
+                    <th style="width:12%; padding:5px; border:1px solid #000; text-align:left;">Kode</th>
+                    <th style="padding:5px; border:1px solid #000; text-align:left;">Description</th>
+                    <th style="width:7%;  padding:5px; border:1px solid #000; text-align:right;">Qty</th>
+                    <th style="width:7%;  padding:5px; border:1px solid #000; text-align:left;">UoM</th>
+                    <th style="width:10%; padding:5px; border:1px solid #000; text-align:right;">Unit Price</th>
+                    <th style="width:12%; padding:5px; border:1px solid #000; text-align:left;">Taxes</th>
+                    <th style="width:12%; padding:5px; border:1px solid #000; text-align:right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <t t-set="line_no" t-value="0"/>
+                  <t t-foreach="doc.invoice_line_ids.filtered(lambda l: l.product_id)" t-as="line">
+                    <t t-set="line_no" t-value="line_no + 1"/>
+                    <tr>
+                      <td style="padding:5px; border:1px solid #000; text-align:left;"><span t-esc="line_no"/></td>
+                      <td style="padding:5px; border:1px solid #000; text-align:left;"><span t-field="line.product_id.default_code"/></td>
+                      <td style="padding:5px; border:1px solid #000; text-align:left;"><span t-field="line.product_id.name"/></td>
+                      <td style="padding:5px; border:1px solid #000; text-align:right;">
+                        <span t-field="line.quantity" t-options='{"widget":"float","precision": 2}'/>
+                      </td>
+                      <td style="padding:5px; border:1px solid #000; text-align:left;">
+                        <span t-field="line.product_uom_id.name" groups="uom.group_uom"/>
+                      </td>
+                      <td style="padding:5px; border:1px solid #000; text-align:right;">
+                        <span t-esc="'{0} {1:,.2f}'.format(doc.currency_id.symbol, line.price_unit)"/>
+                      </td>
+                      <td style="padding:5px; border:1px solid #000; text-align:left;"><span t-esc="', '.join(line.tax_ids.mapped('name'))"/></td>
+                      <td style="padding:5px; border:1px solid #000; text-align:right;">
+                        <span t-esc="'{0} {1:,.2f}'.format(doc.currency_id.symbol, line.price_subtotal)"/>
+                      </td>
+                    </tr>
+                  </t>
+                </tbody>
+              </table>
+              <table style="width:100%; border-collapse:collapse; margin:12px 0 0 0;">
+                <tr>
+                  <td style="width:60%;"></td>
+                  <td style="width:40%; vertical-align:top;">
+                    <table style="width:100%; border-collapse:collapse; page-break-inside:avoid;">
+                      <tr>
+                        <td style="padding:2px 8px; font-weight:700; text-align:left;">Subtotal</td>
+                        <td style="padding:2px 8px; text-align:right;">
+                          <span t-esc="'{0} {1:,.2f}'.format(doc.currency_id.symbol, doc.amount_untaxed)"/>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:2px 8px; font-weight:700; text-align:left;">Taxes</td>
+                        <td style="padding:2px 8px; text-align:right;">
+                          <span t-esc="'{0} {1:,.2f}'.format(doc.currency_id.symbol, doc.amount_tax)"/>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:6px 8px; font-weight:700; border-top:1px solid #000; text-align:left;">Total</td>
+                        <td style="padding:6px 8px; font-weight:700; border-top:1px solid #000; text-align:right;">
+                          <span t-esc="'{0} {1:,.2f}'.format(doc.currency_id.symbol, doc.amount_total)"/>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+            </div>
+          </div>
+        </t>
+        
+        <t t-else="">
+            <t t-call="account.report_invoice_document" t-lang="doc.partner_id.lang"/>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

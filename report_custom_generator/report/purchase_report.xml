@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Paperformat for Purchase: room for tall signature footer -->
+  <record id="paperformat_a4_purchase_custom" model="report.paperformat">
+    <field name="name">A4 Purchase Custom</field>
+    <field name="format">A4</field>
+    <field name="margin_top">10</field>
+    <field name="margin_bottom">45</field>   <!-- reserve space for the footer -->
+    <field name="margin_left">10</field>
+    <field name="margin_right">10</field>
+    <field name="orientation">Portrait</field>
+    <field name="dpi">96</field>
+  </record>
+
+  <!-- Report action bound to purchase.order -->
+  <!-- <record id="action_report_purchase_order_custom" model="ir.actions.report">
+    <field name="name">Purchase Order (CUSTOM)</field>
+    <field name="model">purchase.order</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">report_custom_generator.template_purchase_order_custom</field>
+    <field name="print_report_name">'PO - %s' % (object.name or 'Document')</field>
+    <field name="paperformat_id" ref="report_custom_generator.paperformat_a4_purchase_custom"/>
+    <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+    <field name="binding_type">report</field>
+  </record> -->
+  
+    <!-- OVERRIDE the original purchase report action -->
+  <!-- IMPORTANT: use the ORIGINAL action's XML ID from the purchase module -->
+  <record id="purchase.action_report_purchase_order" model="ir.actions.report">
+    <!-- Point the action to YOUR template -->
+    <field name="report_name">report_custom_generator.template_purchase_order_custom</field>
+    <!-- Use your paperformat -->
+    <field name="paperformat_id" ref="report_custom_generator.paperformat_a4_purchase_custom"/>
+    <!-- Optional: nicer file name -->
+    <field name="print_report_name">'PO - %s' % (object.name or 'Document')</field>
+  </record>
+</odoo>

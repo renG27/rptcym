@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="template_delivery_custom">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="doc">
+
+        <div class="footer">
+          <style type="text/css"><![CDATA[
+            /* --- PERBAIKAN: Ganti border: 0 menjadi border warna putih --- */
+            .sj-footer { width:100%; font-size:13px; text-align:center; border: 1px solid white !important;}
+            .sj-footer table { width:100%; border-collapse:collapse; border: 1px solid white !important;}
+            .sj-footer td { width:33.33%; text-align:center; vertical-align:top; border: 1px solid white !important;}
+            .sj-footer .lines td { padding-top: 100px; border: 1px solid white !important;} 
+            /* ----------------------------------------------------------- */
+            
+            .sj-signature-line { width:240px; border-top:1px solid #000; height:1px; margin:0 auto; }
+            .sj-signature-name { margin-top: 4px; }
+          ]]></style>
+
+          <div class="sj-footer">
+            <table>
+              <tr class="labels">
+                <td>Diberikan oleh,</td>
+                <td>Mengetahui,</td>
+                <td>
+                  <span style="font-family: Arial, Helvetica, sans-serif !important;">...................., ................ 20...</span>
+                  <br/>
+                  Diterima oleh,
+                </td>
+              </tr>
+              <tr class="lines">
+                <td>
+                  <div class="sj-signature-line"/>
+                </td>
+                <td>
+                  <div class="sj-signature-line"/>
+                </td>
+                <td>
+                  <div class="sj-signature-line"/>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        
+        <div class="page">
+          <style type="text/css"><![CDATA[
+            .sj-uniform, .sj-uniform * {
+              font-family: Arial, Helvetica, sans-serif !important;
+              font-size: 14px !important;
+              line-height: 1.45 !important;
+            }
+            .page { page-break-after: always; }
+            .page:last-child { page-break-after: auto; }
+            .content-area { padding-bottom: 85px; } /* Jaga jarak dari footer */
+            
+            .fake-checkbox {
+                display: inline-block;
+                width: 14px;
+                height: 14px;
+                border: 1px solid #000;
+                margin-right: 5px;
+                vertical-align: middle;
+            }
+          ]]></style>
+
+          <div class="sj-uniform content-area">
+
+            <table style="width:100%; border-collapse:collapse; margin:0 0 8px 0;">
+              <tr style="vertical-align:middle;">
+                <td style="width:30%; padding:0 12px 0 0; vertical-align:middle;">
+                  <img t-if="doc.company_id.logo"
+                       t-att-src="image_data_uri(doc.company_id.logo)"
+                       style="max-height:95px; max-width:100%; display:block;"
+                       alt="Company Logo"/>
+                </td>
+                <td style="width:70%; padding:0; vertical-align:middle;">
+                  <div style="font-weight:700; margin:0 0 4px 0;">
+                    <span t-esc="(doc.company_id.name or '').upper()"/>
+                  </div>
+                  <t t-set="p" t-value="doc.company_id and doc.company_id.partner_id or False"/>
+                  <div t-if="p and p.street"><span t-esc="p.street"/></div>
+                  <div t-if="p and p.street2"><span t-esc="p.street2"/></div>
+                  <div>
+                    <t t-if="p and p.city"><span t-esc="p.city"/></t>
+                    <t t-if="p and p.zip"> (<span t-esc="p.zip"/>)</t>
+                  </div>
+                  <div>
+                    <t t-if="p and p.country_id"><span t-esc="p.country_id.name"/></t>
+                  </div>
+                </td>
+              </tr>
+            </table>
+
+            <div style="height:5px; background:#102e5f; margin:6px 0 12px 0;"></div>
+
+            <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+                <tr>
+                    <td style="width:50%; text-align:left; vertical-align:middle; font-size:36px !important; font-weight:700;">
+                        DELIVERY ORDER
+                    </td>
+                    <td style="width:50%; text-align:right; vertical-align:middle;">
+                        
+                        <div style="margin-left: auto; width: 250px;">
+                            <span t-field="doc.name" 
+                                  t-options="{'widget': 'barcode', 'symbology': 'Code128', 'width': 600, 'height': 100, 'img_style': 'width:100%; height:40px;'}"/>
+                        </div>
+                        
+                        <div style="font-size: 12px; letter-spacing: 2px; font-family: monospace; font-weight: bold; margin-top: 4px;">
+                            *<span t-esc="doc.name"/>*
+                        </div>
+                        
+                    </td>
+                </tr>
+            </table>
+            <table style="width:100%; border-collapse:collapse; margin:14px 0 8px 0; font-size:13px !important;">
+              <tr>
+                <td style="width:50%; vertical-align:top; padding-right:15px;">
+                  <div style="font-weight:700; margin:0 0 4px 0;">
+                    <span t-esc="(doc.partner_id and doc.partner_id.name or 'N/A').upper()"/>
+                  </div>
+                  <t t-if="doc.partner_id.street"><div><span t-esc="doc.partner_id.street"/></div></t>
+                  <t t-if="doc.partner_id.street2"><div><span t-esc="doc.partner_id.street2"/></div></t>
+                  <div>
+                    <t t-if="doc.partner_id.city"><span t-esc="doc.partner_id.city"/></t>
+                    <t t-if="doc.partner_id.zip"> (<span t-esc="doc.partner_id.zip"/>)</t>
+                  </div>
+                  
+                  <t t-if="doc.partner_id.phone"><div><span t-esc="doc.partner_id.phone"/></div></t>
+                  <t t-if="doc.partner_id.country_id"><div><span t-esc="doc.partner_id.country_id.name"/></div></t>
+                  <div style="margin-top:4px;">
+                    <strong>NPWP:</strong> <span t-esc="(doc.partner_id and doc.partner_id.vat) or ''"/>
+                  </div>
+                </td>
+                
+                <td style="width:50%; vertical-align:top; padding-left:15px; line-height:1.8;">
+                  <strong>Untuk Keperluan:</strong>
+                  <table style="width:100%;">
+                    <tr>
+                        <td style="width:33.3%;"><span class="fake-checkbox"/> Service</td>
+                        <td style="width:33.3%;"><span class="fake-checkbox"/> Dipinjamkan</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fake-checkbox"/> Subkont</td>
+                        <td><span class="fake-checkbox"/> Dijual</td>
+                    </tr>
+                    <tr>
+                        <td><span class="fake-checkbox"/> Return</td>
+                        <td><span class="fake-checkbox"/> _ _ _ _ _ _ _ _ _ _ _ _ _</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+            
+            <table style="width:100%; border:1px solid #000; border-collapse:collapse; margin:10px 0 15px 0; font-size:13px !important;">
+                <tr>
+                    <td style="width:50%; padding:6px; border-right:1px solid #000;">
+                        <strong>Delivery Order Number:</strong>
+                        <span style="margin-left:8px;" t-field="doc.name"/>
+                    </td>
+                    <td style="width:50%; padding:6px;">
+                        <strong>Delivery Date:</strong>
+                        <span style="margin-left:8px;" t-if="doc.date_done" t-field="doc.date_done" t-options='{"widget":"datetime","format":"dd/MM/yyyy HH:mm:ss"}'/>
+                        <span style="margin-left:8px;" t-if="not doc.date_done" t-field="doc.scheduled_date" t-options='{"widget":"datetime","format":"dd/MM/yyyy HH:mm:ss"}'/>
+                        </td>
+                </tr>
+            </table>
+
+            <table style="width:100%; border:1px solid #000; border-collapse:collapse; margin:10px 0 12px 0; page-break-inside: avoid;">
+              <thead>
+                <tr>
+                  <th style="width:4%;  padding:5px; border:1px solid #000; text-align:center;">No</th>
+                  <th style="width:20%; padding:5px; border:1px solid #000; text-align:left;">Kode Barang</th>
+                  <th style="padding:5px; border:1px solid #000; text-align:left;">Nama Barang</th>
+                  <th style="width:15%; padding:5px; border:1px solid #000; text-align:right;">Jumlah</th>
+                  <th style="width:20%; padding:5px; border:1px solid #000; text-align:left;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <t t-set="line_no" t-value="0"/>
+                <t t-foreach="doc.move_ids_without_package" t-as="line">
+                  <t t-if="line.quantity_done > 0">
+                    <t t-set="line_no" t-value="line_no + 1"/>
+                    <tr>
+                      <td style="padding:5px; border:1px solid #000; text-align:center;"><span t-esc="line_no"/></td>
+                      <td style="padding:5px; border:1px solid #000; text-align:left;"><span t-field="line.product_id.default_code"/></td>
+                      <td style="padding:5px; border:1px solid #000; text-align:left;"><span t-field="line.product_id.name"/></td>
+                      <td style="padding:5px; border:1px solid #000; text-align:right;">
+                        <span t-field="line.quantity_done" t-options='{"widget":"float","precision": 2}'/>
+                        <span t-field="line.product_uom.name" style="margin-left:4px;"/>
+                      </td>
+                      <td style="padding:5px; border:1px solid #000; text-align:left;"></td>
+                    </tr>
+                  </t>
+                </t>
+              </tbody>
+            </table>
+
+          </div> </div> </t>
+    </t>
+  </template>
+</odoo>

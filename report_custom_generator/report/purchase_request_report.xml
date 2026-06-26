@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="paperformat_purchase_request_custom" model="report.paperformat">
+            <field name="name">A4 Purchase Request (Custom Header)</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="header_spacing">0</field>
+            <field name="margin_bottom">20</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="purchase_request.action_report_purchase_requests" model="ir.actions.report">
+            <field name="paperformat_id" ref="paperformat_purchase_request_custom"/>
+            <field name="report_name">report_custom_generator.report_purchase_request</field>
+            <field name="report_file">report_custom_generator.report_purchase_request</field>
+        </record>
+    </data>
+</odoo>

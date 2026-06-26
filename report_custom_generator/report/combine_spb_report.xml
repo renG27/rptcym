@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_combine_spb" model="ir.actions.report">
+    <field name="name">Combined SPB</field>
+    <field name="model">combine.spb</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">report_custom_generator.template_combine_spb</field>
+    <field name="print_report_name">'Combined SPB - %s' % (object.name or 'Report')</field>
+    <field name="paperformat_id" ref="report_custom_generator.paperformat_a4_picking_custom"/>
+  </record>
+</odoo>
